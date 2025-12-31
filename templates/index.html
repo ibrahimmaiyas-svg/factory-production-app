@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Factory Production</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#0d6efd;
+  --danger:#ffdddd;
+  --warn:#c0392b;
+  --border:#e0e0e0;
+}
+*{box-sizing:border-box}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  margin:0; background:#f7f7f7;
+}
+.topbar{
+  position:sticky; top:0; z-index:10;
+  background:#fff; border-bottom:1px solid var(--border);
+  padding:10px 12px; display:flex; align-items:center; gap:10px;
+}
+.topbar h2{margin:0; font-size:18px; flex:1}
+.topbar a{color:#333; text-decoration:none; font-weight:bold}
+
+.container{padding:12px}
+
+.card{
+  background:#fff; border:1px solid var(--border);
+  border-radius:8px; padding:12px; margin-bottom:12px;
+}
+
+label{font-size:12px; color:#555}
+input,select,button{
+  width:100%; padding:12px; margin-top:6px;
+  font-size:16px; border:1px solid var(--border); border-radius:6px;
+}
+button{
+  background:var(--primary); color:#fff; border:none; cursor:pointer;
+}
+button.secondary{background:#6c757d}
+button.danger{background:#dc3545}
+
+.row{display:grid; grid-template-columns:1fr; gap:10px}
+
+.tables{
+  display:grid; grid-template-columns:1fr; gap:12px;
+}
+.tablewrap{overflow-x:auto}
+
+table{
+  width:100%; border-collapse:collapse; background:#fff;
+}
+th,td{
+  border:1px solid var(--border); padding:8px; text-align:center;
+  font-size:14px;
+}
+th{background:#fafafa}
+
+.dup{background:var(--danger)}
+.warn{color:var(--warn); font-size:12px}
+
+.total{
+  font-size:18px; font-weight:bold; text-align:center; padding:10px;
+}
+
+.actions form{display:inline}
+
+@media(min-width:900px){
+  .row{grid-template-columns:1fr 1fr}
+  .tables{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <h2>Factory Production – {{ active_date }}</h2>
+  <a href="/logout">Logout</a>
+</div>
+
+<div class="container">
+
+  <!-- DATE -->
+  <div class="card">
+    <form method="get" class="row">
+      <div>
+        <label>Change Date</label>
+        <input type="date" name="date" value="{{ active_date }}">
+      </div>
+      <div style="align-self:end">
+        <button class="secondary">Load</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ENTRY -->
+  <div class="card">
+    <form method="post" class="row">
+      <div>
+        <label>WS</label>
+        <input name="ws" placeholder="WS code" required>
+      </div>
+      <div>
+        <label>Quantity</label>
+        <input type="number" name="qty" min="1" required>
+      </div>
+
+      {% if role == 'admin' %}
+      <div>
+        <label>Unit</label>
+        <select name="unit">
+          <option value="A">Unit A</option>
+          <option value="B">Unit B</option>
+        </select>
+      </div>
+      {% else %}
+      <input type="hidden" name="unit" value="{{ role }}">
+      {% endif %}
+
+      <div style="align-self:end">
+        <button>Add Entry</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TABLES -->
+  <div class="tables">
+
+    <div class="card tablewrap">
+      <h3>Unit A ({{ total_a }})</h3>
+      <table>
+        <tr><th>WS</th><th>Qty</th><th>Info</th></tr>
+        {% for r in unit_a %}
+        <tr class="{% if r.duplicate %}dup{% endif %}">
+          <td>{{ r.ws }}</td>
+          <td>{{ r.qty }}</td>
+          <td class="warn">
+            {% if r.duplicate %}⚠ Used on: {{ r.used_dates }}{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card tablewrap">
+      <h3>Unit B ({{ total_b }})</h3>
+      <table>
+        <tr><th>WS</th><th>Qty</th><th>Info</th></tr>
+        {% for r in unit_b %}
+        <tr class="{% if r.duplicate %}dup{% endif %}">
+          <td>{{ r.ws }}</td>
+          <td>{{ r.qty }}</td>
+          <td class="warn">
+            {% if r.duplicate %}⚠ Used on: {{ r.used_dates }}{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+  </div>
+
+  <div class="card total">
+    Grand Total: {{ grand_total }}
+  </div>
+
+</div>
+
+</body>
+</html>
